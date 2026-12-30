@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Live Charging Simulation')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('charging')}"></aside>
+    <div class="ev-main">
+        <header th:replace="~{fragments/layout :: topbar('Live Charging Simulation')}"></header>
+        <main class="ev-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="alert alert-info border-0 rounded-3 small mb-4">
+                <i class="bi bi-cpu-fill me-2"></i>
+                <strong>Software Simulation Notice:</strong> This charging monitor is powered by a Java
+                <code>ScheduledExecutorService</code> calculating real energy consumption
+                (<code>kWh = kW × hours</code>) and cost. It does not control physical EV hardware.
+                Demo speed: <strong th:text="${sessionObj.speedMultiplier} + 'x'">60x</strong>
+                (1 real second = <span th:text="${sessionObj.speedMultiplier}">60</span> simulated seconds).
+            </div>
+
+            <div id="chargingMonitor"
+                 class="charging-stage mb-4"
+                 th:attr="data-session-id=${sessionObj.id},data-status=${sessionObj.status.name()}">
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                    <div>
+                        <div class="small text-success text-uppercase fw-bold">Session <span th:text="${sessionObj.sessionCode}">SES-1</span></div>
+                        <h4 class="fw-bold mb-0" th:text="${sessionObj.station.name}">Station</h4>
+                        <div class="small text-white-50">
+                            <span th:text="${sessionObj.charger.chargerName} + ' (' + ${sessionObj.charger.chargerCode} + ')'">Bay</span>
+                            • <span th:text="${sessionObj.charger.chargerType.displayName}">DC Fast</span>
+                            • Booking <span th:text="${sessionObj.booking.bookingCode}">EVB-1</span>
+                        </div>
+                    </div>
+                    <span id="sessionStatusBadge"
+                          class="status-pill"
+                          th:classappend="${sessionObj.status.name() == 'IN_PROGRESS'} ? 'badge-soft-blue' : 'badge-soft-green'"
+                          th:text="${sessionObj.status.displayName}">In Progress</span>
+                </div>
+
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-5 text-center">
+                        <div class="gauge-wrap">
+                            <svg viewBox="0 0 240 240">
+                                <circle class="gauge-track" cx="120" cy="120" r="100"></circle>
+                                <circle class="gauge-progress" id="socCircle" cx="120" cy="120" r="100"></circle>
+                            </svg>
+                            <div class="gauge-center">
+                                <i class="bi bi-lightning-charge-fill text-success fs-4 mb-1"></i>
+                                <div class="gauge-percent" id="socValue"
+                                     th:text="${#numbers.formatDecimal(sessionObj.currentSocPercent, 1, 1)} + '%'">20.0%</div>
+                                <div class="small text-white-50">Battery SOC</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-7">
+                        <div class="row g-3 mb-4">
+                            <div class="col-sm-6">
+                                <div class="sim-metric-box">
+                                    <div class="small text-white-50 mb-1"><i class="bi bi-battery-charging text-success me-1"></i>Energy Consumed</div>
+                                    <div class="fs-2 fw-bold" id="energyValue"
+                                         th:text="${#numbers.formatDecimal(sessionObj.energyConsumedKwh, 1, 2)} + ' kWh'">0.00 kWh</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="sim-metric-box">
+                                    <div class="small text-white-50 mb-1"><i class="bi bi-currency-rupee text-warning me-1"></i>Estimated Cost</div>
+                                    <div class="fs-2 fw-bold text-success" id="costValue"
+                                         th:text="'₹' + ${#numbers.formatDecimal(sessionObj.totalCost, 1, 2)}">₹0.00</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="sim-metric-box">
+                                    <div class="small text-white-50 mb-1"><i class="bi bi-stopwatch text-info me-1"></i>Simulated Duration</div>
+                                    <div class="fs-3 fw-bold" id="durationValue" th:text="${sessionObj.formattedDuration}">00:00:00</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="sim-metric-box">
+                                    <div class="small text-white-50 mb-1"><i class="bi bi-speedometer text-success me-1"></i>Power &amp; Tariff</div>
+                                    <div class="fs-4 fw-bold">
+                                        <span th:text="${sessionObj.powerCapacityKw} + ' kW'">60 kW</span>
+                                        <span class="fs-6 text-white-50"> @ ₹<span th:text="${sessionObj.pricePerKwh}">14.50</span>/kWh</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="progress mb-4" style="height:10px;background:rgba(255,255,255,0.12);border-radius:999px;">
+                            <div class="progress-bar bg-success progress-bar-striped progress-bar-animated"
+                                 id="socProgressBar"
+                                 role="progressbar"
+                                 th:style="'width:' + ${sessionObj.currentSocPercent} + '%'"></div>
+                        </div>
+
+                        <!-- Active Control -->
+                        <form id="stopChargingForm"
+                              th:if="${sessionObj.status.name() == 'IN_PROGRESS'}"
+                              th:action="@{/charging/stop/{id}(id=${sessionObj.id})}"
+                              method="post"
+                              onsubmit="return confirm('Stop charging session and generate your invoice?');">
+                            <button type="submit" class="btn btn-danger btn-lg px-4 rounded-3 fw-bold">
+                                <i class="bi bi-stop-circle-fill me-2"></i>STOP CHARGING &amp; GENERATE BILL
+                            </button>
+                        </form>
+
+                        <!-- Finished Banner -->
+                        <div id="finishBanner" th:classappend="${sessionObj.status.name() == 'IN_PROGRESS'} ? 'd-none'"
+                             class="p-3 rounded-3 bg-success bg-opacity-25 border border-success">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div>
+                                    <strong class="text-white"><i class="bi bi-check-circle-fill text-success me-1"></i>Charging Completed!</strong>
+                                    <div class="small text-white-50">Your invoice has been automatically generated and the charger is now free.</div>
+                                </div>
+                                <a id="invoiceLink"
+                                   th:href="${sessionObj.payment != null} ? @{/payments/invoice/{id}(id=${sessionObj.payment.id})} : @{/payments/session/{id}(id=${sessionObj.id})}"
+                                   class="btn btn-success fw-semibold">
+                                    View Invoice &amp; Pay <i class="bi bi-arrow-right ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:src="@{/js/charging.js}"></script>
+</body>
+</html>

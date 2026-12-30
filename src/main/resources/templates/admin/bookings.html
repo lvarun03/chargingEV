@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('All Bookings')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('admin-bookings')}"></aside>
+    <div class="ev-main">
+        <header th:replace="~{fragments/layout :: topbar('Manage All Bookings')}"></header>
+        <main class="ev-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="ev-card p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h5 class="fw-bold mb-0">Bookings (<span th:text="${bookings.size()}">0</span>)</h5>
+                    <form th:action="@{/admin/bookings}" method="get" class="d-flex gap-2">
+                        <select name="status" class="form-select form-select-sm" style="width:160px;">
+                            <option value="">All Statuses</option>
+                            <option th:each="st : ${statuses}" th:value="${st}" th:text="${st.displayName}" th:selected="${st == selectedStatus}"></option>
+                        </select>
+                        <button type="submit" class="btn btn-ev-primary btn-sm">Filter</button>
+                    </form>
+                </div>
+                <div class="table-responsive">
+                    <table class="table ev-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Customer</th>
+                                <th>Station &amp; Charger</th>
+                                <th>Date &amp; Slot</th>
+                                <th>Status</th>
+                                <th>Update</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="b : ${bookings}">
+                                <td><code th:text="${b.bookingCode}">EVB-1</code></td>
+                                <td>
+                                    <div class="fw-semibold" th:text="${b.user.fullName}">Name</div>
+                                    <div class="small text-muted" th:text="${b.user.email}">email</div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold" th:text="${b.station.name}">Station</div>
+                                    <div class="small text-muted" th:text="${b.charger.chargerCode}">Code</div>
+                                </td>
+                                <td>
+                                    <div th:text="${b.bookingDate}">Date</div>
+                                    <div class="small text-muted" th:text="${b.timeSlot}">Slot</div>
+                                </td>
+                                <td>
+                                    <span class="status-pill"
+                                          th:classappend="${b.status.name() == 'CONFIRMED'} ? 'badge-soft-green' :
+                                                          (${b.status.name() == 'ACTIVE'} ? 'badge-soft-blue' :
+                                                          (${b.status.name() == 'COMPLETED'} ? 'badge-soft-purple' :
+                                                          (${b.status.name() == 'CANCELLED'} ? 'badge-soft-red' : 'badge-soft-amber')))"
+                                          th:text="${b.status.displayName}">Confirmed</span>
+                                </td>
+                                <td>
+                                    <form th:action="@{/admin/bookings/{id}/status(id=${b.id})}" method="post" class="d-flex gap-1">
+                                        <select name="status" class="form-select form-select-sm" style="width:130px;">
+                                            <option th:each="st : ${statuses}" th:value="${st}" th:text="${st.displayName}" th:selected="${st == b.status}"></option>
+                                        </select>
+                                        <button type="submit" class="btn btn-outline-primary btn-sm">Save</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

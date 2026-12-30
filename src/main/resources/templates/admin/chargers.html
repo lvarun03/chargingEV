@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Chargers')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('admin-chargers')}"></aside>
+    <div class="ev-main">
+        <header th:replace="~{fragments/layout :: topbar('Manage Chargers')}"></header>
+        <main class="ev-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Add Charger Card -->
+            <div class="ev-card p-4 mb-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-plus-circle text-success me-1"></i>Add New Charger Unit</h6>
+                <form th:action="@{/admin/chargers/add}" th:object="${chargerForm}" method="post" class="row g-2 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Station</label>
+                        <select th:field="*{stationId}" class="form-select form-select-sm" required>
+                            <option value="">Select station...</option>
+                            <option th:each="s : ${stations}" th:value="${s.id}" th:text="${s.name} + ' (' + ${s.city} + ')'"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Charger Code</label>
+                        <input type="text" th:field="*{chargerCode}" class="form-control form-control-sm" placeholder="BLR01-DC3" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Bay Name</label>
+                        <input type="text" th:field="*{chargerName}" class="form-control form-control-sm" placeholder="Bay D3" required>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label small fw-semibold">Type</label>
+                        <select th:field="*{chargerType}" class="form-select form-select-sm">
+                            <option th:each="ct : ${chargerTypes}" th:value="${ct}" th:text="${ct.name()}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label small fw-semibold">Connector</label>
+                        <input type="text" th:field="*{connectorType}" class="form-control form-control-sm" value="CCS2" required>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label small fw-semibold">kW</label>
+                        <input type="number" step="0.1" th:field="*{powerCapacityKw}" class="form-control form-control-sm" placeholder="60" required>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label small fw-semibold">₹/kWh</label>
+                        <input type="number" step="0.5" th:field="*{pricePerKwh}" class="form-control form-control-sm" placeholder="14" required>
+                    </div>
+                    <div class="col-md-1">
+                        <button type="submit" class="btn btn-ev-primary btn-sm w-100">Add</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Chargers Table -->
+            <div class="ev-card p-4">
+                <h6 class="fw-bold mb-3">All Chargers (<span th:text="${chargers.size()}">0</span>)</h6>
+                <div class="table-responsive">
+                    <table class="table ev-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Bay Name</th>
+                                <th>Station</th>
+                                <th>Type &amp; Connector</th>
+                                <th>Capacity</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Manage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="c : ${chargers}">
+                                <td><code th:text="${c.chargerCode}">BLR01-DC1</code></td>
+                                <td th:text="${c.chargerName}">Bay D1</td>
+                                <td>
+                                    <div class="fw-semibold" th:text="${c.station.name}">Station</div>
+                                    <div class="small text-muted" th:text="${c.station.city}">City</div>
+                                </td>
+                                <td>
+                                    <span class="status-pill"
+                                          th:classappend="${c.chargerType.name() == 'DC_FAST'} ? 'badge-soft-blue' : 'badge-soft-green'"
+                                          th:text="${c.chargerType.displayName}">DC</span>
+                                    <div class="small text-muted mt-1" th:text="${c.connectorType}">CCS2</div>
+                                </td>
+                                <td th:text="${c.powerCapacityKw} + ' kW'">60 kW</td>
+                                <td class="fw-bold" th:text="'₹' + ${c.pricePerKwh}">₹14.50</td>
+                                <td>
+                                    <span class="status-pill"
+                                          th:classappend="${c.status.name() == 'AVAILABLE'} ? 'badge-soft-green' : (${c.status.name() == 'OCCUPIED'} ? 'badge-soft-amber' : 'badge-soft-red')"
+                                          th:text="${c.status.displayName}">Available</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1 align-items-center">
+                                        <form th:action="@{/admin/chargers/{id}/status(id=${c.id})}" method="post" class="d-flex gap-1">
+                                            <select name="status" class="form-select form-select-sm" style="width:128px;">
+                                                <option th:each="cs : ${chargerStatuses}" th:value="${cs}" th:text="${cs.displayName}" th:selected="${cs == c.status}"></option>
+                                            </select>
+                                            <button type="submit" class="btn btn-outline-primary btn-sm">Set</button>
+                                        </form>
+                                        <form th:action="@{/admin/chargers/{id}/delete(id=${c.id})}" method="post"
+                                              onsubmit="return confirm('Delete this charger?');">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

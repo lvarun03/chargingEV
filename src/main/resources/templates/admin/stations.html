@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Stations')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('admin-stations')}"></aside>
+    <div class="ev-main">
+        <header th:replace="~{fragments/layout :: topbar('Manage Charging Stations')}"></header>
+        <main class="ev-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="ev-card p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <h5 class="fw-bold mb-0">Charging Stations (<span th:text="${stations.size()}">0</span>)</h5>
+                    <a th:href="@{/admin/stations/new}" class="btn btn-ev-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add New Station</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table ev-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Station Name</th>
+                                <th>City / State</th>
+                                <th>Type &amp; Capacity</th>
+                                <th>Chargers</th>
+                                <th>Price/kWh</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="s : ${stations}">
+                                <td><code th:text="${s.stationCode}">STN-1</code></td>
+                                <td>
+                                    <div class="fw-semibold" th:text="${s.name}">Name</div>
+                                    <div class="small text-muted" th:text="${s.address}">Addr</div>
+                                </td>
+                                <td th:text="${s.city} + ', ' + ${s.state}">City</td>
+                                <td>
+                                    <div th:text="${s.chargerType.displayName}">DC</div>
+                                    <div class="small text-muted" th:text="${s.chargingCapacityKw} + ' kW'">60 kW</div>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold text-success" th:text="${s.availableChargersCount}">0</span> /
+                                    <span th:text="${s.totalChargers}">0</span> free
+                                </td>
+                                <td class="fw-bold" th:text="'₹' + ${s.pricePerKwh}">₹14.50</td>
+                                <td>
+                                    <span class="status-pill"
+                                          th:classappend="${s.status.name() == 'ACTIVE'} ? 'badge-soft-green' : (${s.status.name() == 'MAINTENANCE'} ? 'badge-soft-amber' : 'badge-soft-red')"
+                                          th:text="${s.status.displayName}">Active</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <a th:href="@{/admin/stations/{id}/edit(id=${s.id})}" class="btn btn-outline-primary btn-sm">Edit</a>
+                                        <form th:action="@{/admin/stations/{id}/delete(id=${s.id})}" method="post"
+                                              onsubmit="return confirm('Delete this station? Stations with historical bookings will be safely marked INACTIVE.');">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

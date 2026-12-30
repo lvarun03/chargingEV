@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Payment Records')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('admin-payments')}"></aside>
+    <div class="ev-main">
+        <header th:replace="~{fragments/layout :: topbar('Payment Records')}"></header>
+        <main class="ev-content">
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="ev-stat-card">
+                        <div class="ev-stat-icon icon-green"><i class="bi bi-currency-rupee"></i></div>
+                        <div>
+                            <div class="ev-stat-value text-success" th:text="'₹' + ${#numbers.formatDecimal(totalRevenue, 1, 2)}">₹0.00</div>
+                            <div class="ev-stat-label">Total Collected Revenue</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="ev-stat-card">
+                        <div class="ev-stat-icon icon-amber"><i class="bi bi-hourglass-split"></i></div>
+                        <div>
+                            <div class="ev-stat-value" th:text="${pendingCount}">0</div>
+                            <div class="ev-stat-label">Pending Invoices</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="ev-stat-card">
+                        <div class="ev-stat-icon icon-blue"><i class="bi bi-receipt"></i></div>
+                        <div>
+                            <div class="ev-stat-value" th:text="${payments.size()}">0</div>
+                            <div class="ev-stat-label">Total Invoices</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ev-card p-4">
+                <h5 class="fw-bold mb-3">All Invoices &amp; Payments</h5>
+                <div class="table-responsive">
+                    <table class="table ev-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Invoice ID</th>
+                                <th>Customer</th>
+                                <th>Station</th>
+                                <th>Energy</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Status</th>
+                                <th>Document</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="p : ${payments}">
+                                <td>
+                                    <code th:text="${p.invoiceCode}">INV-1</code>
+                                    <div class="small text-muted" th:if="${p.receiptCode != null}" th:text="${p.receiptCode}">RCP-1</div>
+                                </td>
+                                <td th:text="${p.user.fullName}">Name</td>
+                                <td th:text="${p.chargingSession.station.name}">Station</td>
+                                <td th:text="${#numbers.formatDecimal(p.energyConsumedKwh, 1, 2)} + ' kWh'">10 kWh</td>
+                                <td class="fw-bold text-success" th:text="'₹' + ${#numbers.formatDecimal(p.totalAmount, 1, 2)}">₹120</td>
+                                <td th:text="${p.paymentMethod != null ? p.paymentMethod.displayName : '—'}">UPI</td>
+                                <td>
+                                    <span class="status-pill"
+                                          th:classappend="${p.paymentStatus.name() == 'PAID'} ? 'badge-soft-green' : 'badge-soft-amber'"
+                                          th:text="${p.paymentStatus.displayName}">Paid</span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/payments/invoice/{id}(id=${p.id})}" class="btn btn-outline-success btn-sm">Invoice</a>
+                                    <a th:if="${p.paymentStatus.name() == 'PAID'}" th:href="@{/payments/receipt/{id}(id=${p.id})}" class="btn btn-outline-secondary btn-sm">Receipt</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

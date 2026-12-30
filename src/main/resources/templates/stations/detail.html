@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Station Details')}"></head>
+<body>
+<th:block th:if="${isAuthenticated}">
+    <div class="app-shell">
+        <aside th:replace="~{fragments/layout :: sidebar('stations')}"></aside>
+        <div class="ev-main">
+            <header th:replace="~{fragments/layout :: topbar(${station.name})}"></header>
+            <main class="ev-content">
+                <div th:insert="~{:: detailBody}"></div>
+            </main>
+            <footer th:replace="~{fragments/layout :: footer}"></footer>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</th:block>
+
+<th:block th:if="${!isAuthenticated}">
+    <nav th:replace="~{fragments/layout :: publicNav}"></nav>
+    <div class="container py-5">
+        <div th:insert="~{:: detailBody}"></div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</th:block>
+
+<th:block th:if="false">
+    <div th:fragment="detailBody">
+        <a th:href="@{/stations}" class="btn btn-outline-secondary btn-sm mb-3 rounded-3">
+            <i class="bi bi-arrow-left me-1"></i>Back to Stations
+        </a>
+
+        <div class="ev-card p-4 mb-4">
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-8">
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        <span class="status-pill badge-soft-slate" th:text="${station.stationCode}">STN-BLR-01</span>
+                        <span class="status-pill"
+                              th:classappend="${station.chargerType.name() == 'DC_FAST'} ? 'badge-soft-blue' : 'badge-soft-green'"
+                              th:text="${station.chargerType.displayName}">DC Fast</span>
+                        <span class="status-pill"
+                              th:classappend="${station.status.name() == 'ACTIVE'} ? 'badge-soft-green' : 'badge-soft-amber'"
+                              th:text="${station.availabilityLabel}">Available</span>
+                    </div>
+                    <h3 class="fw-bold mb-2" th:text="${station.name}">Station Name</h3>
+                    <p class="text-secondary mb-2">
+                        <i class="bi bi-geo-alt-fill text-success me-1"></i>
+                        <span th:text="${station.address} + ', ' + ${station.city} + ', ' + ${station.state}">Address</span>
+                    </p>
+                    <p class="small text-muted mb-3" th:text="${station.description}">Description</p>
+                    <div class="d-flex flex-wrap gap-3 small">
+                        <span><i class="bi bi-clock text-success me-1"></i>Hours: <strong th:text="${station.openingHours}">24/7</strong></span>
+                        <span th:if="${station.amenities != null && !station.amenities.isEmpty()}">
+                            <i class="bi bi-stars text-success me-1"></i>Amenities: <strong th:text="${station.amenities}">Cafe</strong>
+                        </span>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="p-3 rounded-4 bg-light border text-center">
+                        <div class="small text-muted">Starting Tariff</div>
+                        <div class="display-6 fw-bold text-success" th:text="'₹' + ${station.pricePerKwh}">₹14.50</div>
+                        <div class="small text-muted mb-3">per kWh • Up to <strong th:text="${station.chargingCapacityKw} + ' kW'">60 kW</strong></div>
+                        <div class="d-flex justify-content-center gap-3 small mb-3">
+                            <span><strong class="text-success" th:text="${station.availableChargersCount}">3</strong> Free</span>
+                            <span><strong class="text-warning" th:text="${station.occupiedChargersCount}">0</strong> Occupied</span>
+                            <span><strong th:text="${station.totalChargers}">4</strong> Total</span>
+                        </div>
+                        <a th:href="@{/bookings/new(stationId=${station.id})}" class="btn btn-ev-primary w-100">
+                            <i class="bi bi-calendar-plus me-1"></i>Book a Slot Here
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h5 class="fw-bold mb-3">Charger Bays at this Station</h5>
+        <div class="row g-3">
+            <div class="col-md-6 col-xl-4" th:each="c : ${station.chargers}">
+                <div class="ev-card p-3 h-100 ev-card-hover">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <strong th:text="${c.chargerName}">Bay D1</strong>
+                        <span class="status-pill"
+                              th:classappend="${c.status.name() == 'AVAILABLE'} ? 'badge-soft-green' : (${c.status.name() == 'OCCUPIED'} ? 'badge-soft-amber' : 'badge-soft-red')"
+                              th:text="${c.status.displayName}">Available</span>
+                    </div>
+                    <div class="small text-muted mb-2">Code: <code th:text="${c.chargerCode}">BLR01-DC1</code></div>
+                    <div class="row g-2 small mb-3">
+                        <div class="col-6"><span class="text-muted d-block">Type</span><strong th:text="${c.chargerType.displayName}">DC Fast</strong></div>
+                        <div class="col-6"><span class="text-muted d-block">Connector</span><strong th:text="${c.connectorType}">CCS2</strong></div>
+                        <div class="col-6"><span class="text-muted d-block">Capacity</span><strong th:text="${c.powerCapacityKw} + ' kW'">60 kW</strong></div>
+                        <div class="col-6"><span class="text-muted d-block">Price</span><strong class="text-success" th:text="'₹' + ${c.pricePerKwh} + '/kWh'">₹14.50</strong></div>
+                    </div>
+                    <a th:if="${c.status.name() != 'MAINTENANCE'}"
+                       th:href="@{/bookings/new(stationId=${station.id}, chargerId=${c.id})}"
+                       class="btn btn-ev-outline btn-sm w-100">Select &amp; Book</a>
+                    <button th:if="${c.status.name() == 'MAINTENANCE'}" class="btn btn-secondary btn-sm w-100" disabled>Under Maintenance</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>
+</body>
+</html>

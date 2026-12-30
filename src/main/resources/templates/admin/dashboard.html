@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('admin-dashboard')}"></aside>
+    <div class="ev-main">
+        <header th:replace="~{fragments/layout :: topbar('Admin Dashboard')}"></header>
+        <main class="ev-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-xl-2">
+                    <div class="ev-stat-card flex-column align-items-start gap-2">
+                        <div class="ev-stat-icon icon-blue" style="width:42px;height:42px;"><i class="bi bi-people-fill"></i></div>
+                        <div class="ev-stat-value" th:text="${dashboard.totalUsers}">0</div>
+                        <div class="ev-stat-label">Registered Users</div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-2">
+                    <div class="ev-stat-card flex-column align-items-start gap-2">
+                        <div class="ev-stat-icon icon-green" style="width:42px;height:42px;"><i class="bi bi-ev-station-fill"></i></div>
+                        <div class="ev-stat-value" th:text="${dashboard.totalStations}">0</div>
+                        <div class="ev-stat-label">Total Stations</div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-2">
+                    <div class="ev-stat-card flex-column align-items-start gap-2">
+                        <div class="ev-stat-icon icon-slate" style="width:42px;height:42px;"><i class="bi bi-plug-fill"></i></div>
+                        <div class="ev-stat-value" th:text="${dashboard.totalChargers}">0</div>
+                        <div class="ev-stat-label">Total Chargers</div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-2">
+                    <div class="ev-stat-card flex-column align-items-start gap-2">
+                        <div class="ev-stat-icon icon-rose" style="width:42px;height:42px;"><i class="bi bi-lightning-charge-fill"></i></div>
+                        <div class="ev-stat-value text-primary" th:text="${dashboard.activeSessions}">0</div>
+                        <div class="ev-stat-label">Active Sessions</div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-2">
+                    <div class="ev-stat-card flex-column align-items-start gap-2">
+                        <div class="ev-stat-icon icon-purple" style="width:42px;height:42px;"><i class="bi bi-check2-all"></i></div>
+                        <div class="ev-stat-value" th:text="${dashboard.completedBookings}">0</div>
+                        <div class="ev-stat-label">Completed Bookings</div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-2">
+                    <div class="ev-stat-card flex-column align-items-start gap-2">
+                        <div class="ev-stat-icon icon-amber" style="width:42px;height:42px;"><i class="bi bi-currency-rupee"></i></div>
+                        <div class="ev-stat-value text-success" th:text="'₹' + ${#numbers.formatDecimal(dashboard.totalRevenue, 1, 0)}">₹0</div>
+                        <div class="ev-stat-label">Total Revenue</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-7">
+                    <div class="ev-card p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0">Paid Revenue by City (INR)</h6>
+                            <a th:href="@{/admin/payments}" class="small text-success fw-semibold">All Payments</a>
+                        </div>
+                        <canvas id="revenueBarChart" style="width:100%;height:240px;"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="ev-card p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0">Charger Status Breakdown</h6>
+                            <a th:href="@{/admin/chargers}" class="small text-success fw-semibold">Manage</a>
+                        </div>
+                        <canvas id="adminChargerDonut" style="width:100%;height:240px;"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Charging Sessions -->
+            <div class="ev-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0">Recent Charging Sessions</h6>
+                    <a th:href="@{/admin/sessions}" class="small text-success fw-semibold">Monitor All</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table ev-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Session</th>
+                                <th>Customer</th>
+                                <th>Station &amp; Charger</th>
+                                <th>Energy</th>
+                                <th>Cost</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="cs : ${dashboard.recentSessions}">
+                                <td><code th:text="${cs.sessionCode}">SES-1</code></td>
+                                <td th:text="${cs.user.fullName}">Customer</td>
+                                <td>
+                                    <div class="fw-semibold" th:text="${cs.station.name}">Station</div>
+                                    <div class="small text-muted" th:text="${cs.charger.chargerCode}">Code</div>
+                                </td>
+                                <td th:text="${#numbers.formatDecimal(cs.energyConsumedKwh, 1, 2)} + ' kWh'">10 kWh</td>
+                                <td class="fw-bold text-success" th:text="'₹' + ${#numbers.formatDecimal(cs.totalCost, 1, 2)}">₹120</td>
+                                <td>
+                                    <span class="status-pill"
+                                          th:classappend="${cs.status.name() == 'IN_PROGRESS'} ? 'badge-soft-blue' : 'badge-soft-green'"
+                                          th:text="${cs.status.displayName}">Completed</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", function () {
+        const revMap = /*[[${dashboard.revenueByStation}]]*/ {};
+        const revLabels = Object.keys(revMap || {});
+        const revValues = revLabels.map(k => Number(revMap[k] || 0));
+        EVCharts.drawBarChart("revenueBarChart", revLabels, revValues, "#10b981", "₹");
+
+        const avail = /*[[${dashboard.availableChargers}]]*/ 0;
+        const occ = /*[[${dashboard.occupiedChargers}]]*/ 0;
+        const maint = /*[[${dashboard.maintenanceChargers}]]*/ 0;
+        EVCharts.drawDonutChart("adminChargerDonut",
+            ["Available", "Occupied", "Maintenance"],
+            [avail, occ, maint],
+            ["#10b981", "#f59e0b", "#64748b"]
+        );
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Invoice')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('history')}"></aside>
+    <div class="ev-main">
+        <header th:replace="~{fragments/layout :: topbar('Charging Invoice')}"></header>
+        <main class="ev-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="invoice-paper">
+                <div class="d-flex flex-wrap justify-content-between align-items-start border-bottom pb-4 mb-4 gap-3">
+                    <div>
+                        <div class="ev-brand mb-1">
+                            <span class="ev-brand-icon"><i class="bi bi-lightning-charge-fill"></i></span>
+                            <span>Volt<span class="accent">Charge</span> India</span>
+                        </div>
+                        <div class="small text-muted">Smart EV Charging Station Management System</div>
+                        <div class="small text-muted">Software Simulation Tax Invoice (Academic Project)</div>
+                    </div>
+                    <div class="text-md-end">
+                        <h4 class="fw-bold mb-1">INVOICE</h4>
+                        <div class="fw-semibold text-success" th:text="${payment.invoiceCode}">INV-1</div>
+                        <div class="mt-2">
+                            <span class="status-pill"
+                                  th:classappend="${payment.paymentStatus.name() == 'PAID'} ? 'badge-soft-green' : 'badge-soft-amber'"
+                                  th:text="${payment.paymentStatus.displayName}">PENDING</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-4 small">
+                    <div class="col-md-6">
+                        <div class="text-muted text-uppercase fw-bold mb-1">Billed To</div>
+                        <div class="fw-bold fs-6" th:text="${payment.user.fullName}">Customer Name</div>
+                        <div th:text="${payment.user.email}">email</div>
+                        <div th:text="${payment.user.phone}">phone</div>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <div class="text-muted text-uppercase fw-bold mb-1">Booking &amp; Station</div>
+                        <div class="fw-bold" th:text="${payment.chargingSession.station.name}">Station</div>
+                        <div th:text="${payment.chargingSession.station.address} + ', ' + ${payment.chargingSession.station.city}">City</div>
+                        <div>Booking ID: <strong th:text="${payment.booking.bookingCode}">EVB-1</strong></div>
+                    </div>
+                </div>
+
+                <div class="row g-3 bg-light rounded-3 p-3 mb-4 small">
+                    <div class="col-6 col-md-3">
+                        <span class="text-muted d-block">Charger Type</span>
+                        <strong th:text="${payment.chargingSession.charger.chargerType.displayName}">DC Fast</strong>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <span class="text-muted d-block">Start Time</span>
+                        <strong th:text="${#temporals.format(payment.chargingSession.startTime, 'dd MMM yyyy HH:mm')}">Start</strong>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <span class="text-muted d-block">End Time</span>
+                        <strong th:text="${payment.chargingSession.endTime != null ? #temporals.format(payment.chargingSession.endTime, 'dd MMM yyyy HH:mm') : 'N/A'}">End</strong>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <span class="text-muted d-block">Charging Duration</span>
+                        <strong th:text="${payment.chargingSession.formattedDuration}">00:30:00</strong>
+                    </div>
+                </div>
+
+                <table class="table table-bordered mb-4">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Description</th>
+                            <th class="text-end">Units Consumed (kWh)</th>
+                            <th class="text-end">Price / kWh</th>
+                            <th class="text-end">Total Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                EV Charging Session (<span th:text="${payment.chargingSession.sessionCode}">SES-1</span>)
+                                <div class="small text-muted">
+                                    Bay: <span th:text="${payment.chargingSession.charger.chargerCode}">BLR01-DC1</span>
+                                    • Power: <span th:text="${payment.chargingSession.powerCapacityKw} + ' kW'">60 kW</span>
+                                </div>
+                            </td>
+                            <td class="text-end" th:text="${#numbers.formatDecimal(payment.energyConsumedKwh, 1, 4)}">10.0000</td>
+                            <td class="text-end" th:text="'₹' + ${#numbers.formatDecimal(payment.pricePerKwh, 1, 2)}">₹12.00</td>
+                            <td class="text-end fw-bold" th:text="'₹' + ${#numbers.formatDecimal(payment.totalAmount, 1, 2)}">₹120.00</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="3" class="text-end fs-5">Total Payable</th>
+                            <th class="text-end fs-5 text-success" th:text="'₹' + ${#numbers.formatDecimal(payment.totalAmount, 1, 2)}">₹120.00</th>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <div class="small text-muted mb-4">
+                    <strong>Formula:</strong> Electricity Cost = Units Consumed (kWh) × Price Per kWh.
+                    This is a simulated invoice generated automatically after your charging session ended.
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between gap-2 no-print">
+                    <button type="button" onclick="window.print()" class="btn btn-outline-secondary px-4">
+                        <i class="bi bi-printer me-1"></i> Print Invoice
+                    </button>
+                    <div class="d-flex gap-2">
+                        <a th:if="${payment.paymentStatus.name() == 'PENDING'}"
+                           th:href="@{/payments/pay/{id}(id=${payment.id})}"
+                           class="btn btn-ev-primary px-4">
+                            <i class="bi bi-credit-card me-1"></i> Proceed to Payment
+                        </a>
+                        <a th:if="${payment.paymentStatus.name() == 'PAID'}"
+                           th:href="@{/payments/receipt/{id}(id=${payment.id})}"
+                           class="btn btn-ev-primary px-4">
+                            <i class="bi bi-receipt me-1"></i> View Payment Receipt
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

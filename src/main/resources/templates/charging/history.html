@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Charging History & Bills')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('history')}"></aside>
+    <div class="ev-main">
+        <header th:replace="~{fragments/layout :: topbar('Charging History & Bills')}"></header>
+        <main class="ev-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="ev-card p-4">
+                <h5 class="fw-bold mb-3">All Charging Sessions &amp; Invoices</h5>
+
+                <div th:if="${#lists.isEmpty(sessions)}" class="text-center py-5 text-muted">
+                    <i class="bi bi-lightning-charge fs-1 d-block mb-2"></i>
+                    No charging sessions yet. Book a slot and start a charging simulation!
+                </div>
+
+                <div class="table-responsive" th:if="${!#lists.isEmpty(sessions)}">
+                    <table class="table ev-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Session</th>
+                                <th>Station &amp; Charger</th>
+                                <th>Started</th>
+                                <th>Duration</th>
+                                <th>Energy</th>
+                                <th>Amount</th>
+                                <th>Payment</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="cs : ${sessions}">
+                                <td>
+                                    <code th:text="${cs.sessionCode}">SES-1</code>
+                                    <div class="small text-muted" th:text="${cs.booking.bookingCode}">EVB-1</div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold" th:text="${cs.station.name}">Station</div>
+                                    <div class="small text-muted" th:text="${cs.charger.chargerType.displayName} + ' • ' + ${cs.powerCapacityKw} + ' kW'">DC</div>
+                                </td>
+                                <td class="small" th:text="${#temporals.format(cs.startTime, 'dd MMM yyyy HH:mm')}">Date</td>
+                                <td th:text="${cs.formattedDuration}">00:30:00</td>
+                                <td th:text="${#numbers.formatDecimal(cs.energyConsumedKwh, 1, 2)} + ' kWh'">10 kWh</td>
+                                <td class="fw-bold text-success" th:text="'₹' + ${#numbers.formatDecimal(cs.totalCost, 1, 2)}">₹120</td>
+                                <td>
+                                    <span th:if="${cs.payment != null}" class="status-pill"
+                                          th:classappend="${cs.payment.paymentStatus.name() == 'PAID'} ? 'badge-soft-green' : 'badge-soft-amber'"
+                                          th:text="${cs.payment.paymentStatus.displayName}">Paid</span>
+                                    <span th:if="${cs.payment == null}" class="status-pill badge-soft-blue">In Progress</span>
+                                </td>
+                                <td>
+                                    <a th:if="${cs.status.name() == 'IN_PROGRESS'}" th:href="@{/charging/session/{id}(id=${cs.id})}" class="btn btn-dark btn-sm">Monitor</a>
+                                    <div th:if="${cs.payment != null}" class="d-flex gap-1">
+                                        <a th:href="@{/payments/invoice/{id}(id=${cs.payment.id})}" class="btn btn-outline-success btn-sm">Invoice</a>
+                                        <a th:if="${cs.payment.paymentStatus.name() == 'PENDING'}" th:href="@{/payments/pay/{id}(id=${cs.payment.id})}" class="btn btn-ev-primary btn-sm">Pay</a>
+                                        <a th:if="${cs.payment.paymentStatus.name() == 'PAID'}" th:href="@{/payments/receipt/{id}(id=${cs.payment.id})}" class="btn btn-outline-secondary btn-sm">Receipt</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

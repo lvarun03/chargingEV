@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Bookings')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('bookings')}"></aside>
+    <div class="ev-main">
+        <header th:replace="~{fragments/layout :: topbar('My Bookings')}"></header>
+        <main class="ev-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="ev-card p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <h5 class="fw-bold mb-0">Booking History</h5>
+                    <a th:href="@{/bookings/new}" class="btn btn-ev-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Booking</a>
+                </div>
+
+                <div th:if="${#lists.isEmpty(bookings)}" class="text-center py-5 text-muted">
+                    <i class="bi bi-calendar2-x fs-1 d-block mb-2"></i>
+                    <p class="mb-3">You haven't made any bookings yet.</p>
+                    <a th:href="@{/bookings/new}" class="btn btn-ev-primary">Book Your First Slot</a>
+                </div>
+
+                <div class="table-responsive" th:if="${!#lists.isEmpty(bookings)}">
+                    <table class="table ev-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Station &amp; Charger</th>
+                                <th>Date &amp; Slot</th>
+                                <th>Rate</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="b : ${bookings}">
+                                <td><code th:text="${b.bookingCode}">EVB-1</code></td>
+                                <td>
+                                    <div class="fw-semibold" th:text="${b.station.name}">Station</div>
+                                    <div class="small text-muted" th:text="${b.charger.chargerCode} + ' • ' + ${b.charger.chargerType.displayName} + ' (' + ${b.charger.powerCapacityKw} + ' kW)'">Charger</div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold" th:text="${b.bookingDate}">2026-12-30</div>
+                                    <div class="small text-muted" th:text="${b.timeSlot}">10:00-11:00</div>
+                                </td>
+                                <td th:text="'₹' + ${b.charger.pricePerKwh} + '/kWh'">₹14.50</td>
+                                <td>
+                                    <span class="status-pill"
+                                          th:classappend="${b.status.name() == 'CONFIRMED'} ? 'badge-soft-green' :
+                                                          (${b.status.name() == 'ACTIVE'} ? 'badge-soft-blue' :
+                                                          (${b.status.name() == 'COMPLETED'} ? 'badge-soft-purple' :
+                                                          (${b.status.name() == 'CANCELLED'} ? 'badge-soft-red' : 'badge-soft-amber')))"
+                                          th:text="${b.status.displayName}">Confirmed</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <form th:if="${b.canStartCharging()}" th:action="@{/charging/start/{id}(id=${b.id})}" method="post">
+                                            <button type="submit" class="btn btn-ev-primary btn-sm">
+                                                <i class="bi bi-play-fill"></i> Start
+                                            </button>
+                                        </form>
+                                        <a th:if="${b.status.name() == 'ACTIVE' && b.chargingSession != null}"
+                                           th:href="@{/charging/session/{id}(id=${b.chargingSession.id})}"
+                                           class="btn btn-dark btn-sm">Live View</a>
+                                        <a th:if="${b.status.name() == 'COMPLETED' && b.chargingSession != null}"
+                                           th:href="@{/payments/session/{id}(id=${b.chargingSession.id})}"
+                                           class="btn btn-outline-success btn-sm">Invoice</a>
+                                        <form th:if="${b.canCancel()}" th:action="@{/bookings/{id}/cancel(id=${b.id})}" method="post"
+                                              onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

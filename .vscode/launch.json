@@ -1,0 +1,20 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Run EV Charging System (MySQL)",
+            "request": "launch",
+            "mainClass": "com.evcharging.EvChargingApplication",
+            "projectName": "ev-charging-system"
+        },
+        {
+            "type": "java",
+            "name": "Run EV Charging System (H2 Demo Mode)",
+            "request": "launch",
+            "mainClass": "com.evcharging.EvChargingApplication",
+            "projectName": "ev-charging-system",
+            "args": "--spring.profiles.active=h2"
+        }
+    ]
+}

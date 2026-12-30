@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Profile')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('profile')}"></aside>
+    <div class="ev-main">
+        <header th:replace="~{fragments/layout :: topbar('My Profile')}"></header>
+        <main class="ev-content">
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="ev-card p-4 text-center">
+                        <div class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center fw-bold fs-2 mb-3"
+                             style="width:82px;height:82px;"
+                             th:text="${#strings.substring(user.fullName, 0, 1).toUpperCase()}">U</div>
+                        <h4 class="fw-bold mb-1" th:text="${user.fullName}">User Name</h4>
+                        <span class="status-pill badge-soft-green mb-3" th:text="${user.role.displayName}">Customer</span>
+                        <div class="text-start border-top pt-3 mt-2">
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted small">Email</span>
+                                <strong class="small" th:text="${user.email}">email@evcharge.in</strong>
+                            </div>
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="text-muted small">Phone</span>
+                                <strong class="small" th:text="${user.phone}">9876543210</strong>
+                            </div>
+                            <div class="d-flex justify-content-between py-2">
+                                <span class="text-muted small">Member Since</span>
+                                <strong class="small" th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy')}">30 Dec 2026</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="ev-card p-4">
+                        <h6 class="fw-bold mb-3">EV Charging Summary</h6>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="p-3 rounded-3 bg-light">
+                                    <div class="small text-muted">Total Bookings</div>
+                                    <div class="fs-3 fw-bold" th:text="${dashboard.totalBookings}">0</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-3 rounded-3 bg-light">
+                                    <div class="small text-muted">Energy Consumed</div>
+                                    <div class="fs-3 fw-bold text-success" th:text="${#numbers.formatDecimal(dashboard.totalEnergyKwh, 1, 2)} + ' kWh'">0 kWh</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-3 rounded-3 bg-light">
+                                    <div class="small text-muted">Total Paid</div>
+                                    <div class="fs-3 fw-bold" th:text="'₹' + ${#numbers.formatDecimal(dashboard.totalExpenditure, 1, 2)}">₹0</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 d-flex gap-2">
+                            <a th:href="@{/bookings/new}" class="btn btn-ev-primary">Book a Slot</a>
+                            <a th:href="@{/charging/history}" class="btn btn-ev-outline">View Invoices</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

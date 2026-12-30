@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Payment Receipt')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('history')}"></aside>
+    <div class="ev-main">
+        <header th:replace="~{fragments/layout :: topbar('Payment Receipt')}"></header>
+        <main class="ev-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="invoice-paper text-center">
+                <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle"
+                     style="width:74px;height:74px;background:#dcfce7;color:#15803d;font-size:2.3rem;">
+                    <i class="bi bi-patch-check-fill"></i>
+                </div>
+                <h3 class="fw-bold mb-1">Payment Successful</h3>
+                <p class="text-secondary small mb-4">Thank you for charging with VoltCharge India (Simulated Receipt)</p>
+
+                <div class="text-start border rounded-4 p-4 mb-4">
+                    <div class="row g-3 small">
+                        <div class="col-sm-6"><span class="text-muted d-block">Receipt ID</span><strong th:text="${payment.receiptCode}">RCP-1</strong></div>
+                        <div class="col-sm-6"><span class="text-muted d-block">Invoice ID</span><strong th:text="${payment.invoiceCode}">INV-1</strong></div>
+                        <div class="col-sm-6"><span class="text-muted d-block">Transaction Reference</span><code th:text="${payment.transactionRef}">SIM-UPI-1</code></div>
+                        <div class="col-sm-6"><span class="text-muted d-block">Payment Method</span><strong th:text="${payment.paymentMethod != null ? payment.paymentMethod.displayName : 'N/A'}">UPI</strong></div>
+                        <div class="col-sm-6"><span class="text-muted d-block">Customer</span><strong th:text="${payment.user.fullName}">Name</strong></div>
+                        <div class="col-sm-6"><span class="text-muted d-block">Paid At</span><strong th:text="${payment.paidAt != null ? #temporals.format(payment.paidAt, 'dd MMM yyyy HH:mm') : 'N/A'}">Date</strong></div>
+                        <div class="col-sm-6"><span class="text-muted d-block">Station</span><strong th:text="${payment.chargingSession.station.name}">Station</strong></div>
+                        <div class="col-sm-6"><span class="text-muted d-block">Energy Consumed</span><strong th:text="${#numbers.formatDecimal(payment.energyConsumedKwh, 1, 2)} + ' kWh'">10 kWh</strong></div>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold fs-6">Total Amount Paid</span>
+                        <span class="fs-3 fw-bold text-success" th:text="'₹' + ${#numbers.formatDecimal(payment.totalAmount, 1, 2)}">₹120.00</span>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-center gap-2 no-print">
+                    <button type="button" onclick="window.print()" class="btn btn-ev-primary px-4">
+                        <i class="bi bi-printer me-1"></i> Print Receipt
+                    </button>
+                    <a th:href="@{/charging/history}" class="btn btn-ev-outline px-4">Back to History</a>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

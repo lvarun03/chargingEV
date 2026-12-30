@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Booking Confirmed')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('bookings')}"></aside>
+    <div class="ev-main">
+        <header th:replace="~{fragments/layout :: topbar('Booking Confirmation')}"></header>
+        <main class="ev-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-7">
+                    <div class="ev-card p-4 p-md-5 text-center">
+                        <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle"
+                             style="width:72px;height:72px;background:#dcfce7;color:#15803d;font-size:2.2rem;">
+                            <i class="bi bi-check-lg"></i>
+                        </div>
+                        <h3 class="fw-bold mb-1">Booking Confirmed!</h3>
+                        <p class="text-secondary mb-3">Your charging bay is reserved and saved in MySQL.</p>
+                        <div class="d-inline-block px-4 py-2 rounded-3 bg-light border mb-4">
+                            <span class="small text-muted d-block">Unique Booking ID</span>
+                            <strong class="fs-5 text-success" th:text="${booking.bookingCode}">EVB-20261230-1001</strong>
+                        </div>
+
+                        <div class="text-start border rounded-4 p-3 p-md-4 mb-4">
+                            <div class="row g-3 small">
+                                <div class="col-sm-6">
+                                    <span class="text-muted d-block">Station</span>
+                                    <strong th:text="${booking.station.name}">Station</strong>
+                                    <div class="text-muted" th:text="${booking.station.city} + ', ' + ${booking.station.state}">City</div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <span class="text-muted d-block">Charger Bay</span>
+                                    <strong th:text="${booking.charger.chargerName} + ' (' + ${booking.charger.chargerCode} + ')'">Bay</strong>
+                                    <div class="text-muted" th:text="${booking.charger.chargerType.displayName} + ' • ' + ${booking.charger.powerCapacityKw} + ' kW'">Type</div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <span class="text-muted d-block">Date &amp; Time Slot</span>
+                                    <strong th:text="${booking.bookingDate} + ' | ' + ${booking.timeSlot}">Date &amp; Slot</strong>
+                                </div>
+                                <div class="col-sm-6">
+                                    <span class="text-muted d-block">Tariff Rate</span>
+                                    <strong class="text-success" th:text="'₹' + ${booking.charger.pricePerKwh} + ' / kWh'">₹14.50</strong>
+                                </div>
+                                <div class="col-sm-6" th:if="${booking.vehicleNumber != null}">
+                                    <span class="text-muted d-block">Vehicle</span>
+                                    <strong th:text="${booking.vehicleModel != null ? booking.vehicleModel + ' (' + booking.vehicleNumber + ')' : booking.vehicleNumber}">EV</strong>
+                                </div>
+                                <div class="col-sm-6">
+                                    <span class="text-muted d-block">Status</span>
+                                    <span class="status-pill badge-soft-green" th:text="${booking.status.displayName}">Confirmed</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            <form th:if="${booking.canStartCharging()}" th:action="@{/charging/start/{id}(id=${booking.id})}" method="post">
+                                <button type="submit" class="btn btn-ev-primary px-4">
+                                    <i class="bi bi-lightning-charge-fill me-1"></i> Start Charging Simulation
+                                </button>
+                            </form>
+                            <a th:href="@{/bookings}" class="btn btn-ev-outline px-4">View All Bookings</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

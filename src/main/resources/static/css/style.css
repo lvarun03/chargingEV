@@ -1,0 +1,582 @@
+/* =====================================================================
+   VoltCharge India — EV Charging Station Management System
+   Modern Green & White Theme with Dark Sidebar
+   ===================================================================== */
+
+:root {
+    --ev-primary: #10b981;
+    --ev-primary-dark: #059669;
+    --ev-primary-darker: #047857;
+    --ev-primary-soft: #ecfdf5;
+    --ev-primary-border: #a7f3d0;
+    --ev-accent: #0ea5e9;
+    --ev-sidebar: #0f172a;
+    --ev-sidebar-hover: #1e293b;
+    --ev-sidebar-border: rgba(255, 255, 255, 0.08);
+    --ev-bg: #f4f7f6;
+    --ev-surface: #ffffff;
+    --ev-text: #0f172a;
+    --ev-text-muted: #64748b;
+    --ev-border: #e2e8f0;
+    --ev-radius: 14px;
+    --ev-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    --ev-shadow-hover: 0 10px 30px rgba(16, 185, 129, 0.12);
+    --sidebar-width: 260px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background-color: var(--ev-bg);
+    color: var(--ev-text);
+    margin: 0;
+    min-height: 100vh;
+}
+
+a {
+    text-decoration: none;
+}
+
+/* ---------- Public Navbar ---------- */
+.ev-navbar {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--ev-border);
+    padding: 0.85rem 0;
+}
+
+.ev-brand {
+    font-weight: 800;
+    font-size: 1.3rem;
+    color: var(--ev-text) !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    letter-spacing: -0.02em;
+}
+
+.ev-brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--ev-primary), var(--ev-primary-dark));
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+}
+
+.ev-brand span.accent {
+    color: var(--ev-primary-dark);
+}
+
+/* ---------- Hero Section ---------- */
+.ev-hero {
+    background: radial-gradient(circle at top right, #d1fae5 0%, #f0fdf4 40%, #ffffff 100%);
+    padding: 4.5rem 0 4rem;
+    border-bottom: 1px solid var(--ev-border);
+    position: relative;
+    overflow: hidden;
+}
+
+.ev-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--ev-primary-soft);
+    color: var(--ev-primary-darker);
+    border: 1px solid var(--ev-primary-border);
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.ev-hero-title {
+    font-size: clamp(2.1rem, 4.2vw, 3.35rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    color: var(--ev-text);
+}
+
+.ev-hero-card {
+    background: #0f172a;
+    color: #fff;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 24px 50px rgba(15, 23, 42, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- Dashboard Layout (Dark Sidebar) ---------- */
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.ev-sidebar {
+    width: var(--sidebar-width);
+    background: var(--ev-sidebar);
+    color: #e2e8f0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 1030;
+    transition: transform 0.25s ease;
+    border-right: 1px solid var(--ev-sidebar-border);
+}
+
+.ev-sidebar-header {
+    padding: 1.35rem 1.25rem;
+    border-bottom: 1px solid var(--ev-sidebar-border);
+}
+
+.ev-sidebar-header .ev-brand {
+    color: #ffffff !important;
+    font-size: 1.18rem;
+}
+
+.ev-sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem 0.85rem;
+}
+
+.ev-nav-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    padding: 0.75rem 0.75rem 0.35rem;
+}
+
+.ev-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #cbd5e1;
+    padding: 0.68rem 0.85rem;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    margin-bottom: 0.2rem;
+    transition: all 0.18s ease;
+}
+
+.ev-nav-link i {
+    font-size: 1.05rem;
+    width: 20px;
+    text-align: center;
+}
+
+.ev-nav-link:hover {
+    background: var(--ev-sidebar-hover);
+    color: #ffffff;
+}
+
+.ev-nav-link.active {
+    background: linear-gradient(135deg, var(--ev-primary), var(--ev-primary-dark));
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.32);
+}
+
+.ev-sidebar-footer {
+    padding: 1rem 1rem 1.2rem;
+    border-top: 1px solid var(--ev-sidebar-border);
+}
+
+.ev-main {
+    margin-left: var(--sidebar-width);
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.ev-topbar {
+    background: var(--ev-surface);
+    border-bottom: 1px solid var(--ev-border);
+    padding: 0.9rem 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.ev-content {
+    padding: 1.75rem;
+    flex: 1;
+}
+
+/* ---------- Cards & KPIs ---------- */
+.ev-card {
+    background: var(--ev-surface);
+    border: 1px solid var(--ev-border);
+    border-radius: var(--ev-radius);
+    box-shadow: var(--ev-shadow);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.ev-card-hover:hover {
+    box-shadow: var(--ev-shadow-hover);
+    transform: translateY(-2px);
+}
+
+.ev-stat-card {
+    background: var(--ev-surface);
+    border: 1px solid var(--ev-border);
+    border-radius: var(--ev-radius);
+    padding: 1.25rem 1.35rem;
+    box-shadow: var(--ev-shadow);
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.ev-stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    flex-shrink: 0;
+}
+
+.icon-green { background: #ecfdf5; color: #059669; }
+.icon-blue { background: #e0f2fe; color: #0284c7; }
+.icon-amber { background: #fef3c7; color: #d97706; }
+.icon-purple { background: #ede9fe; color: #7c3aed; }
+.icon-rose { background: #ffe4e6; color: #e11d48; }
+.icon-slate { background: #f1f5f9; color: #334155; }
+
+.ev-stat-value {
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--ev-text);
+}
+
+.ev-stat-label {
+    font-size: 0.82rem;
+    color: var(--ev-text-muted);
+    font-weight: 500;
+}
+
+/* ---------- Buttons ---------- */
+.btn-ev-primary {
+    background: linear-gradient(135deg, var(--ev-primary), var(--ev-primary-dark));
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.58rem 1.2rem;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    transition: all 0.18s ease;
+}
+
+.btn-ev-primary:hover {
+    background: linear-gradient(135deg, var(--ev-primary-dark), var(--ev-primary-darker));
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+}
+
+.btn-ev-outline {
+    background: #fff;
+    border: 1.5px solid var(--ev-primary);
+    color: var(--ev-primary-dark);
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.54rem 1.15rem;
+}
+
+.btn-ev-outline:hover {
+    background: var(--ev-primary-soft);
+    color: var(--ev-primary-darker);
+}
+
+/* ---------- Badges ---------- */
+.badge-soft-green { background: #dcfce7; color: #166534; }
+.badge-soft-blue { background: #dbeafe; color: #1e40af; }
+.badge-soft-amber { background: #fef3c7; color: #92400e; }
+.badge-soft-red { background: #fee2e2; color: #991b1b; }
+.badge-soft-slate { background: #f1f5f9; color: #334155; }
+.badge-soft-purple { background: #ede9fe; color: #5b21b6; }
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.72rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    display: inline-block;
+    animation: ev-pulse 1.5s infinite;
+}
+
+@keyframes ev-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+    70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+/* ---------- Auth Pages ---------- */
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background: radial-gradient(circle at 15% 20%, #d1fae5 0%, #f4f7f6 45%, #e2e8f0 100%);
+}
+
+.auth-wrapper.admin-theme {
+    background: radial-gradient(circle at 80% 15%, #065f46 0%, #0f172a 55%, #020617 100%);
+}
+
+.auth-card {
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 20px 55px rgba(15, 23, 42, 0.14);
+    border: 1px solid var(--ev-border);
+    width: 100%;
+    max-width: 470px;
+    padding: 2.3rem 2.1rem;
+}
+
+.demo-cred-box {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 0.75rem 0.95rem;
+    font-size: 0.82rem;
+}
+
+/* ---------- Charging Simulation Gauge ---------- */
+.charging-stage {
+    background: linear-gradient(145deg, #0f172a 0%, #0b2421 100%);
+    color: #ffffff;
+    border-radius: 20px;
+    padding: 2.2rem;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    position: relative;
+    overflow: hidden;
+}
+
+.gauge-wrap {
+    position: relative;
+    width: 240px;
+    height: 240px;
+    margin: 0 auto;
+}
+
+.gauge-wrap svg {
+    transform: rotate(-90deg);
+    width: 240px;
+    height: 240px;
+}
+
+.gauge-track {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.12);
+    stroke-width: 16;
+}
+
+.gauge-progress {
+    fill: none;
+    stroke: #10b981;
+    stroke-width: 16;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.7s ease;
+    filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.6));
+}
+
+.gauge-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.gauge-percent {
+    font-size: 2.85rem;
+    font-weight: 800;
+    line-height: 1;
+    color: #ffffff;
+}
+
+.sim-metric-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 1.1rem;
+}
+
+/* ---------- Tables ---------- */
+.ev-table th {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ev-text-muted);
+    font-weight: 700;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--ev-border);
+    padding: 0.85rem 1rem;
+}
+
+.ev-table td {
+    padding: 0.88rem 1rem;
+    vertical-align: middle;
+    font-size: 0.9rem;
+    border-color: #f1f5f9;
+}
+
+/* ---------- Time Slot Grid ---------- */
+.slot-btn {
+    border: 1.5px solid var(--ev-border);
+    background: #fff;
+    color: var(--ev-text);
+    border-radius: 9px;
+    padding: 0.5rem 0.65rem;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    width: 100%;
+    text-align: center;
+}
+
+.slot-btn:hover:not(:disabled) {
+    border-color: var(--ev-primary);
+    background: var(--ev-primary-soft);
+}
+
+.slot-btn.selected {
+    background: var(--ev-primary);
+    border-color: var(--ev-primary-dark);
+    color: #fff;
+}
+
+.slot-btn:disabled {
+    background: #f1f5f9;
+    color: #94a3b8;
+    text-decoration: line-through;
+    cursor: not-allowed;
+}
+
+/* ---------- Payment Method Selector ---------- */
+.pay-method-card {
+    border: 2px solid var(--ev-border);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.pay-method-card:hover {
+    border-color: var(--ev-primary);
+    background: var(--ev-primary-soft);
+}
+
+.pay-method-radio:checked + .pay-method-card {
+    border-color: var(--ev-primary-dark);
+    background: var(--ev-primary-soft);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+}
+
+/* ---------- Invoice Print Styling ---------- */
+.invoice-paper {
+    background: #fff;
+    border: 1px solid var(--ev-border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    box-shadow: var(--ev-shadow);
+    max-width: 820px;
+    margin: 0 auto;
+}
+
+@media print {
+    body {
+        background: #fff !important;
+    }
+    .ev-sidebar,
+    .ev-topbar,
+    .no-print {
+        display: none !important;
+    }
+    .ev-main {
+        margin-left: 0 !important;
+    }
+    .ev-content {
+        padding: 0 !important;
+    }
+    .invoice-paper {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+    }
+}
+
+/* ---------- Responsive Sidebar ---------- */
+@media (max-width: 991.98px) {
+    .ev-sidebar {
+        transform: translateX(-100%);
+    }
+    .ev-sidebar.show {
+        transform: translateX(0);
+    }
+    .ev-main {
+        margin-left: 0;
+    }
+}
+
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    z-index: 1025;
+}
+
+.sidebar-backdrop.show {
+    display: block;
+}
+
+.ev-footer {
+    border-top: 1px solid var(--ev-border);
+    background: #fff;
+    padding: 1.15rem 1.75rem;
+    font-size: 0.84rem;
+    color: var(--ev-text-muted);
+}

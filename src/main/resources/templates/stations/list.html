@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Find Charging Stations')}"></head>
+<body>
+
+<th:block th:if="${isAuthenticated}">
+    <div class="app-shell">
+        <aside th:replace="~{fragments/layout :: sidebar('stations')}"></aside>
+        <div class="ev-main">
+            <header th:replace="~{fragments/layout :: topbar('Find Charging Stations')}"></header>
+            <main class="ev-content">
+                <div th:replace="~{fragments/layout :: alerts}"></div>
+                <div th:insert="~{:: stationListBody}"></div>
+            </main>
+            <footer th:replace="~{fragments/layout :: footer}"></footer>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</th:block>
+
+<th:block th:if="${!isAuthenticated}">
+    <nav th:replace="~{fragments/layout :: publicNav}"></nav>
+    <div class="container py-5">
+        <div class="mb-4">
+            <h2 class="fw-bold mb-1">Find EV Charging Stations</h2>
+            <p class="text-secondary mb-0">Search across major Indian cities and filter by charger type.</p>
+        </div>
+        <div th:insert="~{:: stationListBody}"></div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</th:block>
+
+<th:block th:if="false">
+    <div th:fragment="stationListBody">
+        <!-- Search & Filter Bar -->
+        <div class="ev-card p-4 mb-4">
+            <form th:action="@{/stations}" method="get" class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label fw-semibold small">Search Station / Area</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                               placeholder="Search by station name, area, or city...">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold small">City</label>
+                    <select name="city" class="form-select">
+                        <option value="">All Cities</option>
+                        <option th:each="c : ${cities}" th:value="${c}" th:text="${c}" th:selected="${c == selectedCity}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold small">Charger Type</label>
+                    <select name="chargerType" class="form-select">
+                        <option value="">All Types</option>
+                        <option th:each="t : ${chargerTypes}" th:value="${t}" th:text="${t.displayName}" th:selected="${t == selectedType}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-ev-primary w-100">Filter</button>
+                    <a th:href="@{/stations}" class="btn btn-outline-secondary" title="Clear Filters"><i class="bi bi-x-lg"></i></a>
+                </div>
+            </form>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="small text-muted">Showing <strong th:text="${stations.size()}">0</strong> charging station(s)</div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(stations)}" class="ev-card p-5 text-center">
+            <i class="bi bi-ev-station fs-1 text-muted d-block mb-2"></i>
+            <h5 class="fw-bold">No Charging Stations Found</h5>
+            <p class="text-secondary small mb-3">Try clearing your search filters or selecting a different city.</p>
+            <a th:href="@{/stations}" class="btn btn-ev-outline btn-sm">Show All Stations</a>
+        </div>
+
+        <div class="row g-4" th:if="${!#lists.isEmpty(stations)}">
+            <div class="col-md-6 col-xl-4" th:each="s : ${stations}">
+                <div class="ev-card ev-card-hover p-4 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <span class="status-pill"
+                              th:classappend="${s.chargerType.name() == 'DC_FAST'} ? 'badge-soft-blue' : 'badge-soft-green'"
+                              th:text="${s.chargerType.displayName}">DC Fast</span>
+                        <span class="status-pill"
+                              th:classappend="${s.status.name() != 'ACTIVE'} ? 'badge-soft-red' : (${s.availableChargersCount > 0} ? 'badge-soft-green' : 'badge-soft-amber')"
+                              th:text="${s.status.name() != 'ACTIVE'} ? ${s.status.displayName} : (${s.availableChargersCount} + ' of ' + ${s.totalChargers} + ' Free')">3 of 4 Free</span>
+                    </div>
+
+                    <h5 class="fw-bold mt-2 mb-1" th:text="${s.name}">Station Name</h5>
+                    <div class="small text-secondary mb-2">
+                        <i class="bi bi-geo-alt-fill text-success me-1"></i>
+                        <span th:text="${s.address}">Address</span>
+                    </div>
+                    <div class="small text-muted mb-3">
+                        <strong th:text="${s.city}">City</strong>, <span th:text="${s.state}">State</span>
+                        &nbsp;•&nbsp;<span th:text="${s.stationCode}">STN</span>
+                    </div>
+
+                    <div class="row g-2 small border-top border-bottom py-2 mb-3 mt-auto">
+                        <div class="col-6">
+                            <span class="text-muted d-block">Charging Power</span>
+                            <strong th:text="${s.chargingCapacityKw} + ' kW'">60 kW</strong>
+                        </div>
+                        <div class="col-6 text-end">
+                            <span class="text-muted d-block">Tariff</span>
+                            <strong class="text-success" th:text="'₹' + ${s.pricePerKwh} + ' / kWh'">₹14.50 / kWh</strong>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <a th:href="@{/stations/{id}(id=${s.id})}" class="btn btn-ev-outline btn-sm flex-fill">Details</a>
+                        <a th:if="${s.status.name() == 'ACTIVE'}" th:href="@{/bookings/new(stationId=${s.id})}" class="btn btn-ev-primary btn-sm flex-fill">Book Slot</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+</body>
+</html>

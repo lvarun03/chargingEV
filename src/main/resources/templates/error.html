@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Notice')}"></head>
+<body>
+<div class="auth-wrapper">
+    <div class="auth-card text-center">
+        <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle bg-light text-danger"
+             style="width:68px;height:68px;font-size:2rem;">
+            <i class="bi bi-exclamation-octagon"></i>
+        </div>
+        <h2 class="fw-bold mb-1" th:text="${statusCode != null ? statusCode : (param.denied != null ? '403' : 'Error')}">Error</h2>
+        <h5 class="fw-semibold mb-2" th:text="${errorTitle != null ? errorTitle : (param.denied != null ? 'Access Denied' : 'Something went wrong')}">Error</h5>
+        <p class="text-secondary mb-4"
+           th:text="${errorMessage != null ? errorMessage : 'You do not have permission to view this resource or the page does not exist.'}">Message</p>
+        <div class="d-flex justify-content-center gap-2">
+            <a th:href="@{/}" class="btn btn-ev-primary px-4">Go Home</a>
+            <a th:href="${isAdmin} ? @{/admin/dashboard} : @{/customer/dashboard}" class="btn btn-ev-outline px-4" th:if="${isAuthenticated}">Dashboard</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>
